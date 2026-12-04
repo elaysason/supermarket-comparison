@@ -65,7 +65,7 @@ CARREFOUR_CHAIN_CODE = "7290055700007"
 STALE_WARNING_DAYS = 2
 STALE_STRONG_WARNING_DAYS = 4
 STALE_BLOCK_DAYS = 7
-_last_ready_at = 0.0
+_last_ready_at: float | None = None
 
 allowed_cors_origins = list(ALLOWED_EXTENSION_ORIGINS)
 allowed_cors_regex = (
@@ -759,7 +759,7 @@ def ready() -> dict:
     global _last_ready_at
 
     now = time.monotonic()
-    if now - _last_ready_at < READY_CACHE_SECONDS:
+    if _last_ready_at is not None and now - _last_ready_at < READY_CACHE_SECONDS:
         return {"status": "ready"}
 
     try:

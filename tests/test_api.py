@@ -283,7 +283,7 @@ def test_ready_returns_503_when_database_is_unavailable(monkeypatch):
             raise RuntimeError("database unavailable")
 
     monkeypatch.setattr(api, "SupabaseRepository", UnavailableRepository)
-    monkeypatch.setattr(api, "_last_ready_at", 0.0)
+    monkeypatch.setattr(api, "_last_ready_at", None)
 
     response = TestClient(api.app, raise_server_exceptions=False).get("/ready")
 
