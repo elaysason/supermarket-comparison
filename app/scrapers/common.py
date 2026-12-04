@@ -38,17 +38,16 @@ def findtext_multi(elem, *tags, default=None):
 
 
 def parse_xml_date(date_str: str) -> datetime:
-    """Parse dates like '2024/07/14 10:07' to datetime."""
-    if not date_str:
-        return datetime.now()  # or return None
-    # Replace / with - for Python's datetime parser
-    date_str = date_str.replace("/", "-")
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
-        try:
-            return datetime.strptime(date_str, fmt)
-        except ValueError:
-            continue
-    return datetime.now()
+    """Parse dates like '2024/07/14 10:07' to an Israel-time aware datetime."""
+    if date_str:
+        normalized = date_str.strip().replace("/", "-")
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+            try:
+                return datetime.strptime(normalized, fmt).replace(tzinfo=ISRAEL_TZ)
+            except ValueError:
+                continue
+    logger.debug("Unparseable PriceUpdateDate %r; using current time.", date_str)
+    return datetime.now(ISRAEL_TZ)
 
 
 def parse_source_file_date(file_path: str) -> Optional[datetime]:

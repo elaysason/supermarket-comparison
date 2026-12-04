@@ -183,6 +183,18 @@ class SupabaseRepository:
             logger.error("Error checking existing prices: %s", e)
             return False
 
+    def count_store_prices(self, chain_code: str, store_code: str) -> int:
+        """Return the number of price rows stored for a chain and store."""
+        query = "SELECT count(*) FROM prices WHERE chain_code = %s AND store_code = %s"
+        try:
+            with _get_pool().connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(query, (chain_code, store_code))
+                    return cur.fetchone()[0]
+        except Exception as e:
+            logger.error("Error counting existing prices: %s", e)
+            raise
+
     def upsert_chain(self, chain_code: str, name: str):
         """Upsert a chain into the chains table."""
         upsert_query = """
@@ -547,6 +559,7 @@ class SupabaseRepository:
                         )
         except Exception as e:
             logger.error("Error fetching shipping costs: %s", e)
+            raise
         return result
 
     def get_product_names(self, barcodes: List[str]) -> Dict[str, str]:
@@ -568,6 +581,7 @@ class SupabaseRepository:
                             result[barcode] = product_name
         except Exception as e:
             logger.error("Error fetching product names: %s", e)
+            raise
         return result
 
     def resolve_barcodes_by_names(
